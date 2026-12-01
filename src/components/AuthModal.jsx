@@ -471,6 +471,20 @@ export default function AuthModal() {
         err,
         "Unable to send verification code. Please check your email and try again.",
       );
+      if (
+        code === "OTP_COOLDOWN" &&
+        pendingRegisterData?.email === normalizedEmail
+      ) {
+        setPendingRegisterData({
+          full_name: values.full_name,
+          email: normalizedEmail,
+          phone: values.phone,
+          password: values.password,
+        });
+        setSocialNotice(msg);
+        setRegStep("otp");
+        return;
+      }
       if (code === "EMAIL_EXISTS") {
         setEmailCheck({
           status: "exists",
