@@ -10,8 +10,6 @@
   --color-taantira-gold: #C39A52;
   --color-taantira-sage: #A8AD91;
 }
-
-/* Preserved Vite starter styles scoped to the starter shell at / */
 .vite-starter-root {
   --text: #6b6375;
   --text-h: #08060d;

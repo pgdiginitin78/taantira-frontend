@@ -42,7 +42,6 @@ export default function RegisterPage() {
   return (
     <div className="mx-auto flex min-h-[82vh] max-w-5xl items-center justify-center px-4 py-10 sm:px-6">
       <div className="grid w-full grid-cols-1 overflow-hidden rounded-3xl border border-[#D9A0A9]/50 bg-white shadow-xl md:grid-cols-12">
-        {/* Editorial Saree Panel */}
         <div className="relative flex flex-col justify-between overflow-hidden bg-[#3D1023] text-[#FFF9F2] md:col-span-5">
           <img
             src="/assets/products/saree-paithani-maroon.jpg"
@@ -79,7 +78,6 @@ export default function RegisterPage() {
           </div>
         </div>
 
-        {/* Clean Registration Form */}
         <div className="flex flex-col justify-center p-8 sm:p-10 md:col-span-7">
           <div className="flex flex-col gap-1">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#A83F5E]">New Client Registration</p>

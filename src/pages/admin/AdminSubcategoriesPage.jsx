@@ -233,7 +233,6 @@ export default function AdminSubcategoriesPage() {
         </div>
       </div>
 
-      {/* Filter pills by Main Category */}
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
@@ -263,7 +262,6 @@ export default function AdminSubcategoriesPage() {
       {msg && <Alert severity="success">{msg}</Alert>}
       {err && <Alert severity="error">{err}</Alert>}
 
-      {/* Create / Edit Subcategory Form */}
       <div className="rounded-2xl border border-[#D9A0A9]/40 bg-white p-6 shadow-sm">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="flex items-center gap-2 text-base font-bold text-[#3D1023]">

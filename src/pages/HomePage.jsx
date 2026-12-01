@@ -117,8 +117,8 @@ export default function HomePage() {
     Promise.resolve(toggleWishlist(product)).catch(() => {});
   };
 
-  const handleQuickAddToCart = async (product) => {
-    const variant = product?.variants?.[0];
+  const handleQuickAddToCart = async (product, chosenVariant = null) => {
+    const variant = chosenVariant || product?.variants?.[0];
     if (!variant) return;
     return addItem({
       product_id: product.id,
@@ -143,7 +143,6 @@ export default function HomePage() {
 
   return (
     <div className="flex flex-col gap-16 pb-16">
-      {/* Full-Bleed Editorial Hero Section Loaded From Database Banners Table */}
       <section className="relative w-full overflow-hidden bg-[#3D1023]">
         {activeBanner ? (
           <>
@@ -298,7 +297,6 @@ export default function HomePage() {
         )}
       </section>
 
-      {/* Shop by Saree Weave & Jewellery (Loaded Live From Database Categories) */}
       <section className="mx-auto w-full max-w-[1440px] px-4 sm:px-6">
         <SectionHeader
           eyebrow="Curated Saree Houses & Jewellery"
@@ -358,12 +356,11 @@ export default function HomePage() {
         )}
       </section>
 
-      {/* Dedicated Nauvari / 9 Vaari Collection Section */}
       <section className="border-y border-[#D9A0A9]/40 bg-[#F5E7E8]/55 py-14">
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6">
           <SectionHeader
             eyebrow="Dedicated Maharashtrian Nine-Yard Edit"
-            title="Nauvari / 9 Vaari Sarees"
+            title="Nauvari / 9 Yards Sarees"
             linkTo="/collections/nauvari-sarees"
             linkLabel="Explore All Nauvari Sarees"
           />

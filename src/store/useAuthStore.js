@@ -83,10 +83,42 @@ export const useAuthStore = create((set) => ({
     }
   },
 
+  checkEmail: async (email) => {
+    const res = await api.post("/auth/check-email", { email });
+    return res.data?.data;
+  },
+
+  requestRegisterOtp: async (payload) => {
+    const res = await api.post("/auth/register/request-otp", payload);
+    return res.data?.data;
+  },
+
+  requestForgotPasswordOtp: async (email) => {
+    const res = await api.post("/auth/forgot-password/request-otp", { email });
+    return res.data?.data;
+  },
+
+  verifyForgotPasswordOtp: async ({ email, otp }) => {
+    const res = await api.post("/auth/forgot-password/verify-otp", {
+      email,
+      otp,
+    });
+    return res.data?.data;
+  },
+
+  resetPasswordWithOtp: async ({ email, otp, password }) => {
+    const res = await api.post("/auth/reset-password", {
+      email,
+      otp,
+      password,
+    });
+    return res.data?.data;
+  },
+
   register: async (payload) => {
     set({ loading: true });
     try {
-      const res = await api.post("/auth/register", payload);
+      const res = await api.post("/auth/register/verify-otp", payload);
       const { accessToken, refreshToken, user } = res.data.data;
       setAuthToken(accessToken);
       if (refreshToken) {
@@ -106,11 +138,9 @@ export const useAuthStore = create((set) => ({
 
   logout: async () => {
     const refreshToken = getRefreshToken();
-    try {
-      await api.post("/auth/logout", refreshToken ? { refreshToken } : {});
-    } catch {
-      // Ignore network errors during logout cleanup
-    }
+    await api
+      .post("/auth/logout", refreshToken ? { refreshToken } : {})
+      .catch(() => null);
     clearAuthTokens();
     disconnectSocket();
     set({ user: null, isAuthenticated: false });

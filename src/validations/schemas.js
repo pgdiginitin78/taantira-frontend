@@ -74,6 +74,8 @@ export const addressValidationSchema = yup.object({
     .required("Address line 1 is required"),
   address_line2: yup.string().trim().nullable(),
   landmark: yup.string().trim().nullable(),
+  taluka: yup.string().trim().nullable(),
+  district: yup.string().trim().nullable(),
   city: yup.string().trim().required("City is required"),
   state: yup.string().trim().required("State is required"),
   pincode: yup
@@ -113,6 +115,8 @@ export const checkoutValidationSchema = yup.object({
     .required("Address line 1 is required"),
   address_line2: yup.string().trim().nullable(),
   landmark: yup.string().trim().nullable(),
+  taluka: yup.string().trim().nullable(),
+  district: yup.string().trim().nullable(),
   city: yup.string().trim().required("City is required"),
   state: yup.string().trim().required("State is required"),
   pincode: yup

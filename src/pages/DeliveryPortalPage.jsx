@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { TextField, Button, Switch, FormControlLabel, Alert } from '@mui/material';
@@ -8,7 +7,7 @@ import api from '../services/api';
 import { connectSocket } from '../services/socket';
 import { useAuthStore } from '../store/useAuthStore';
 import TaantiraMap from '../components/TaantiraMap';
-import { partnerRegisterValidationSchema, otpCompleteValidationSchema } from '../validations/schemas';
+import { otpCompleteValidationSchema } from '../validations/schemas';
 import { formatINR, formatDateTime, isLocationStale } from '../utils/formatters';
 
 let activeGeoWatchId = null;
@@ -16,32 +15,13 @@ let activeGeoWatchId = null;
 export default function DeliveryPortalPage() {
   const { user, isAuthenticated, logout } = useAuthStore();
   const [dashboard, setDashboard] = useState(null);
-  const [gpsStatus, setGpsStatus] = useState('idle'); // idle | tracking | permission_denied | unsupported
+  const [gpsStatus, setGpsStatus] = useState('idle');
   const [currentCoord, setCurrentCoord] = useState(null);
   const [isBrowserOnline, setIsBrowserOnline] = useState(typeof navigator !== 'undefined' ? navigator.onLine : true);
   const [queuedUpdates, setQueuedUpdates] = useState([]);
   const [feedback, setFeedback] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [activeOtpAssignmentId, setActiveOtpAssignmentId] = useState(null);
-
-  const regForm = useForm({
-    resolver: yupResolver(partnerRegisterValidationSchema),
-    defaultValues: {
-      full_name: '',
-      email: '',
-      phone: '',
-      password: '',
-      address: '',
-      city: '',
-      state: '',
-      pincode: '',
-      service_pincodes_csv: '400001, 400050',
-      vehicle_type: 'Electric Scooter',
-      vehicle_number: '',
-      doc_type: 'Driving Licence',
-      doc_number_masked: '',
-    },
-  });
 
   const otpForm = useForm({
     resolver: yupResolver(otpCompleteValidationSchema),
@@ -72,19 +52,16 @@ export default function DeliveryPortalPage() {
     loadDashboard();
   }, [loadDashboard]);
 
-  // Monitor internet connection & flush queued GPS coordinates when back online
   useEffect(() => {
     const onOnline = async () => {
       setIsBrowserOnline(true);
       connectSocket();
       if (queuedUpdates.length > 0) {
         const last = queuedUpdates[queuedUpdates.length - 1];
-        try {
-          await api.post('/tracking/location', last);
-          setQueuedUpdates([]);
-        } catch {
-          // Keep queued if API still unreachable
-        }
+        await api
+          .post('/tracking/location', last)
+          .then(() => setQueuedUpdates([]))
+          .catch(() => null);
       }
     };
     const onOffline = () => setIsBrowserOnline(false);
@@ -162,26 +139,6 @@ export default function DeliveryPortalPage() {
     );
   };
 
-  const onRegisterPartner = async (values) => {
-    setErrorMsg('');
-    setFeedback('');
-    try {
-      const pincodes = values.service_pincodes_csv
-        .split(',')
-        .map((s) => s.trim())
-        .filter((s) => /^\d{6}$/.test(s));
-
-      await api.post('/delivery/partners/register', {
-        ...values,
-        service_pincodes: pincodes.length ? pincodes : [values.pincode],
-      });
-      setFeedback('Application submitted! Admin verification and approval are required before going online.');
-      regForm.reset();
-    } catch (err) {
-      setErrorMsg(err.response?.data?.message || 'Partner registration failed.');
-    }
-  };
-
   const toggleOnline = async (checked) => {
     setErrorMsg('');
     try {
@@ -228,58 +185,8 @@ export default function DeliveryPortalPage() {
     }
   };
 
-  // Show Public Registration & Partner Login if not logged in as Delivery Partner
   if (!isAuthenticated || !isPartnerUser) {
-    return (
-      <div className="min-h-screen bg-[#FFF9F2] px-4 py-10 text-[#3D1023]">
-        <div className="mx-auto max-w-5xl space-y-8">
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#3D1023] p-6 text-[#FFF9F2]">
-            <div>
-              <p className="font-serif text-xl font-bold tracking-[0.2em]">TAANTIRA FLEET</p>
-              <p className="mt-1 text-xs text-[#C39A52]">Web Delivery Partner Portal (Open-Source GPS &amp; OTP Verification)</p>
-            </div>
-            <div className="flex gap-3">
-              <Link to="/login" state={{ from: '/delivery' }} className="rounded-full bg-[#C39A52] px-5 py-2 text-xs font-bold text-[#3D1023]">
-                Partner Sign In
-              </Link>
-              <Link to="/store" className="rounded-full border border-[#F5E7E8]/40 px-4 py-2 text-xs text-[#FFF9F2]">
-                Storefront
-              </Link>
-            </div>
-          </div>
-
-          <div className="rounded-3xl border border-[#D9A0A9]/50 bg-white p-8 shadow-sm">
-            <h1 className="font-serif text-2xl font-bold text-[#3D1023]">Public Delivery Partner Registration</h1>
-            <p className="mt-1 text-xs text-[#641B32]/80">
-              All partner applications undergo manual admin document verification before receiving order assignments. Live GPS tracking operates strictly while this browser tab remains open and permitted.
-            </p>
-            {feedback && <Alert severity="success" className="mt-4">{feedback}</Alert>}
-            {errorMsg && <Alert severity="error" className="mt-4">{errorMsg}</Alert>}
-
-            <form onSubmit={regForm.handleSubmit(onRegisterPartner)} className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Controller name="full_name" control={regForm.control} render={({ field }) => <TextField {...field} size="small" label="Full Name" error={Boolean(regForm.formState.errors.full_name)} helperText={regForm.formState.errors.full_name?.message} />} />
-              <Controller name="email" control={regForm.control} render={({ field }) => <TextField {...field} size="small" label="Email" error={Boolean(regForm.formState.errors.email)} helperText={regForm.formState.errors.email?.message} />} />
-              <Controller name="phone" control={regForm.control} render={({ field }) => <TextField {...field} size="small" label="Phone" error={Boolean(regForm.formState.errors.phone)} helperText={regForm.formState.errors.phone?.message} />} />
-              <Controller name="password" control={regForm.control} render={({ field }) => <TextField {...field} size="small" type="password" label="Password" error={Boolean(regForm.formState.errors.password)} helperText={regForm.formState.errors.password?.message} />} />
-              <Controller name="address" control={regForm.control} render={({ field }) => <TextField {...field} size="small" label="Home Address" className="sm:col-span-2" error={Boolean(regForm.formState.errors.address)} helperText={regForm.formState.errors.address?.message} />} />
-              <Controller name="city" control={regForm.control} render={({ field }) => <TextField {...field} size="small" label="City" error={Boolean(regForm.formState.errors.city)} helperText={regForm.formState.errors.city?.message} />} />
-              <Controller name="state" control={regForm.control} render={({ field }) => <TextField {...field} size="small" label="State" error={Boolean(regForm.formState.errors.state)} helperText={regForm.formState.errors.state?.message} />} />
-              <Controller name="pincode" control={regForm.control} render={({ field }) => <TextField {...field} size="small" label="Primary 6-Digit PIN" error={Boolean(regForm.formState.errors.pincode)} helperText={regForm.formState.errors.pincode?.message} />} />
-              <Controller name="service_pincodes_csv" control={regForm.control} render={({ field }) => <TextField {...field} size="small" label="Serviceable PINs (comma-separated)" error={Boolean(regForm.formState.errors.service_pincodes_csv)} helperText={regForm.formState.errors.service_pincodes_csv?.message} />} />
-              <Controller name="vehicle_type" control={regForm.control} render={({ field }) => <TextField {...field} size="small" label="Vehicle Type" error={Boolean(regForm.formState.errors.vehicle_type)} helperText={regForm.formState.errors.vehicle_type?.message} />} />
-              <Controller name="vehicle_number" control={regForm.control} render={({ field }) => <TextField {...field} size="small" label="Vehicle Registration #" error={Boolean(regForm.formState.errors.vehicle_number)} helperText={regForm.formState.errors.vehicle_number?.message} />} />
-              <Controller name="doc_type" control={regForm.control} render={({ field }) => <TextField {...field} size="small" label="ID / Licence Type" error={Boolean(regForm.formState.errors.doc_type)} helperText={regForm.formState.errors.doc_type?.message} />} />
-              <Controller name="doc_number_masked" control={regForm.control} render={({ field }) => <TextField {...field} size="small" label="Masked Document Reference" error={Boolean(regForm.formState.errors.doc_number_masked)} helperText={regForm.formState.errors.doc_number_masked?.message} />} />
-              <div className="sm:col-span-2">
-                <Button type="submit" variant="contained" color="primary" disabled={regForm.formState.isSubmitting}>
-                  Submit Partner Application
-                </Button>
-              </div>
-            </form>
-          </div>
-        </div>
-      </div>
-    );
+    return null;
   }
 
   const partner = dashboard?.partner;
@@ -288,7 +195,6 @@ export default function DeliveryPortalPage() {
   return (
     <div className="min-h-screen bg-[#FFF9F2] px-4 py-6 text-[#3D1023] sm:px-6">
       <div className="mx-auto max-w-6xl space-y-6">
-        {/* Top Fleet Header */}
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#3D1023] p-5 text-[#FFF9F2] shadow-sm">
           <div>
             <p className="text-xs uppercase tracking-widest text-[#C39A52]">
@@ -314,7 +220,6 @@ export default function DeliveryPortalPage() {
           </div>
         </div>
 
-        {/* Network / GPS Permission Notices */}
         {!isBrowserOnline && (
           <Alert severity="warning" icon={<WifiOff className="h-4 w-4" />}>
             Internet disconnected. Location points queued ({queuedUpdates.length}) and will sync automatically when online.
@@ -334,7 +239,6 @@ export default function DeliveryPortalPage() {
           </Alert>
         )}
 
-        {/* Stats */}
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <div className="rounded-2xl border border-[#D9A0A9]/40 bg-white p-4"><p className="text-xs text-[#641B32]">Pending</p><p className="mt-1 text-xl font-bold">{stats.pending_count || 0}</p></div>
           <div className="rounded-2xl border border-[#D9A0A9]/40 bg-white p-4"><p className="text-xs text-[#641B32]">Active</p><p className="mt-1 text-xl font-bold">{stats.active_count || 0}</p></div>
@@ -342,7 +246,6 @@ export default function DeliveryPortalPage() {
           <div className="rounded-2xl border border-[#D9A0A9]/40 bg-white p-4"><p className="text-xs text-[#641B32]">Earnings</p><p className="mt-1 text-xl font-bold">{formatINR(stats.total_earnings || 0)}</p></div>
         </div>
 
-        {/* Live GPS Map Preview */}
         <div className="rounded-2xl border border-[#D9A0A9]/40 bg-white p-5 shadow-sm">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-base font-bold text-[#3D1023]">
@@ -379,7 +282,6 @@ export default function DeliveryPortalPage() {
           />
         </div>
 
-        {/* Pending Assignments */}
         {(dashboard?.pending_assignments || []).length > 0 && (
           <div className="rounded-2xl border border-[#C39A52] bg-white p-5 shadow-sm">
             <h2 className="mb-3 text-base font-bold text-[#3D1023]">New Delivery Requests</h2>
@@ -400,7 +302,6 @@ export default function DeliveryPortalPage() {
           </div>
         )}
 
-        {/* Active Deliveries */}
         <div className="rounded-2xl border border-[#D9A0A9]/40 bg-white p-5 shadow-sm">
           <h2 className="mb-3 flex items-center gap-2 text-base font-bold text-[#3D1023]">
             <Truck className="h-4 w-4 text-[#641B32]" /> Active Deliveries

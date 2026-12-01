@@ -57,10 +57,6 @@ function RecenterMap({ center }) {
   return null;
 }
 
-/**
- * Free OpenFreeMap + Leaflet + MapLibre GL live tracking map.
- * Never embeds Google/Mapbox keys. Shows clear OpenStreetMap + OpenFreeMap attribution.
- */
 export default function TaantiraMap({
   center = MAP_CONFIG.defaultCenter,
   zoom = MAP_CONFIG.defaultZoom,

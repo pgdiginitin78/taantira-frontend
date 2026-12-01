@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Heart, Eye, Camera, ShoppingBag, Check } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { formatINR, calcDiscountPercent } from '../utils/formatters';
+import { getPreferredVariantImage } from '../utils/galleryAngles';
+import ColorSwatchDot from './ColorSwatchDot';
 
 export default function ProductCard({
   product,
@@ -11,14 +13,40 @@ export default function ProductCard({
   isWishlisted = false,
 }) {
   const [justAdded, setJustAdded] = useState(false);
+  const [previewVariantId, setPreviewVariantId] = useState(null);
 
-  const primaryImage =
-    product.images?.find((img) => img.is_primary)?.image_url ||
-    product.images?.[0]?.image_url ||
-    null;
-  const effectivePrice = product.sale_price || product.base_price;
-  const discount = calcDiscountPercent(product.base_price, product.sale_price);
-  const totalStock = (product.variants || []).reduce((sum, v) => sum + Number(v.stock_qty || 0), 0);
+  const activeVariants = useMemo(() => {
+    const raw = product.variants || [];
+    const active = raw.filter((v) => v.is_active !== false);
+    return active.length > 0 ? active : raw;
+  }, [product.variants]);
+
+  const colorOptions = useMemo(() => {
+    const seen = new Set();
+    const list = [];
+    for (const v of activeVariants) {
+      const key = `${String(v.color_name || '').toLowerCase()}::${String(v.color_hex || '').toLowerCase()}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        list.push(v);
+      }
+    }
+    return list;
+  }, [activeVariants]);
+
+  const activeVariant =
+    activeVariants.find((v) => Number(v.id) === Number(previewVariantId)) || activeVariants[0] || null;
+
+  const primaryImage = getPreferredVariantImage(product, activeVariant);
+  const effectivePrice = activeVariant?.price_override || product.sale_price || product.base_price;
+  const discount =
+    Number(product.base_price) > Number(effectivePrice)
+      ? calcDiscountPercent(product.base_price, effectivePrice)
+      : 0;
+  const totalStock = activeVariants.reduce(
+    (sum, v) => sum + Math.max(0, Number(v.stock_qty || 0) - Number(v.reserved_qty || 0)),
+    0,
+  );
   const availableAngles = (product.images || []).filter((img) => Boolean(img.image_url)).length;
   const mainCatName = product.primaryCategory?.parent?.name || product.category || 'Taantira';
   const subCatName = product.primaryCategory?.name || product.subcategory || '';
@@ -27,11 +55,11 @@ export default function ProductCard({
   const handleCardAdd = async () => {
     if (!onQuickAddToCart || totalStock <= 0) return;
     try {
-      await onQuickAddToCart(product);
+      await onQuickAddToCart(product, activeVariant);
       setJustAdded(true);
       setTimeout(() => setJustAdded(false), 2200);
     } catch {
-      // Toast error handled by store
+      return;
     }
   };
 
@@ -79,7 +107,7 @@ export default function ProductCard({
           )}
           {product.is_nauvari && (
             <span className="rounded-full bg-[#3D1023] px-2.5 py-0.5 text-[11px] font-semibold text-[#FFF9F2]">
-              9 Vaari
+              9 Yards
             </span>
           )}
           {totalStock <= 0 && (
@@ -141,6 +169,33 @@ export default function ProductCard({
             {mainCatName !== subCatName ? `${mainCatName} · ` : ''}
             {product.fabric}
           </p>
+          {colorOptions.length > 1 && (
+            <div className="mt-2 flex items-center gap-1.5" aria-label={`${colorOptions.length} shades available`}>
+              {colorOptions.slice(0, 5).map((v) => {
+                const isSelected = activeVariant?.id === v.id;
+                return (
+                  <button
+                    key={v.id || v.sku}
+                    type="button"
+                    title={v.color_name}
+                    aria-label={`Preview ${v.color_name}`}
+                    onClick={() => setPreviewVariantId(v.id)}
+                    className={`cursor-pointer rounded-full transition ${
+                      isSelected ? 'ring-2 ring-[#641B32] ring-offset-1' : 'hover:scale-110'
+                    }`}
+                  >
+                    <ColorSwatchDot
+                      colorHex={v.color_hex}
+                      className="h-3.5 w-3.5 border border-white shadow-xs"
+                    />
+                  </button>
+                );
+              })}
+              {colorOptions.length > 5 && (
+                <span className="text-[10px] font-semibold text-[#A83F5E]">+{colorOptions.length - 5}</span>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#F5E7E8] pt-3">

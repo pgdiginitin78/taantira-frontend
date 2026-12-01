@@ -287,7 +287,6 @@ export default function AdminCategoriesPage() {
         </div>
       </div>
 
-      {/* KPI Strip */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="rounded-2xl border border-[#D9A0A9]/40 bg-white p-4 shadow-sm">
           <p className="text-xs uppercase tracking-wider text-[#A83F5E]">Main Categories</p>
@@ -306,7 +305,6 @@ export default function AdminCategoriesPage() {
       {msg && <Alert severity="success">{msg}</Alert>}
       {err && <Alert severity="error">{err}</Alert>}
 
-      {/* Create / Edit Main Category Form */}
       <div className="rounded-2xl border border-[#D9A0A9]/40 bg-white p-6 shadow-sm">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="flex items-center gap-2 text-base font-bold text-[#3D1023]">

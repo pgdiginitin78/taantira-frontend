@@ -4,6 +4,8 @@ import { X, ShoppingBag, ArrowRight, Camera, Check } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { formatINR } from '../utils/formatters';
 import { useCartStore } from '../store/useCartStore';
+import { getPreferredVariantImage } from '../utils/galleryAngles';
+import ColorSwatchDot from './ColorSwatchDot';
 
 export default function QuickViewModal({ product, open, onClose }) {
   const addItem = useCartStore((s) => s.addItem);
@@ -14,9 +16,10 @@ export default function QuickViewModal({ product, open, onClose }) {
 
   if (!product) return null;
 
-  const variants = product.variants || [];
+  const activeVariants = (product.variants || []).filter((v) => v.is_active !== false);
+  const variants = activeVariants.length > 0 ? activeVariants : product.variants || [];
   const selectedVariant = variants.find((v) => v.id === selectedVariantId) || variants[0] || null;
-  const primaryImage = product.images?.[0]?.image_url || null;
+  const primaryImage = getPreferredVariantImage(product, selectedVariant);
   const price = selectedVariant?.price_override || product.sale_price || product.base_price;
 
   const handleAddToBag = async () => {
@@ -70,26 +73,31 @@ export default function QuickViewModal({ product, open, onClose }) {
               <p className="text-sm leading-relaxed text-[#3D1023]/85">{product.short_description || product.description}</p>
 
               <div className="pt-2">
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#3D1023]">Select Size & Shade</p>
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#3D1023]">Select Size &amp; Shade</p>
                 <div className="flex flex-wrap gap-2">
                   {variants.map((v) => {
                     const active = selectedVariant?.id === v.id;
+                    const vAvail = Math.max(0, Number(v.stock_qty || 0) - Number(v.reserved_qty || 0));
                     return (
                       <button
                         key={v.id}
                         type="button"
-                        disabled={v.stock_qty <= 0}
+                        disabled={vAvail <= 0}
                         onClick={() => {
                           setSelectedVariantId(v.id);
                           setFeedback('');
                         }}
-                        className={`cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+                        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
                           active
                             ? 'border-[#641B32] bg-[#641B32] text-[#FFF9F2]'
                             : 'border-[#D9A0A9] bg-white text-[#3D1023] hover:bg-[#F5E7E8]'
                         } disabled:cursor-not-allowed disabled:opacity-40`}
                       >
-                        {v.size} &bull; {v.color_name} ({v.stock_qty} left)
+                        <ColorSwatchDot
+                          colorHex={v.color_hex}
+                          className="h-3.5 w-3.5 border border-white ring-1 ring-[#641B32]/25"
+                        />
+                        <span>{v.color_name} &bull; {v.size} ({vAvail} left)</span>
                       </button>
                     );
                   })}

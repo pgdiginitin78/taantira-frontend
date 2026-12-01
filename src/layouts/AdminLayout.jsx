@@ -20,18 +20,25 @@ import { useAuthStore } from '../store/useAuthStore';
 
 const ADMIN_NAV = [
   { to: '/admin', label: 'Analytics Dashboard', icon: BarChart3, perm: 'admin.dashboard.view', end: true },
+  { to: '/admin/catalog', label: 'Catalog & Collections', icon: FolderTree, superAdminOnly: true },
   { to: '/admin/categories', label: 'Main Categories', icon: FolderTree, superAdminOnly: true },
   { to: '/admin/subcategories', label: 'Subcategories', icon: Layers, superAdminOnly: true },
   { to: '/admin/products', label: 'Products & 5-Angle Photos', icon: ShoppingBag, superAdminOnly: true },
   { to: '/admin/inventory', label: 'Inventory & Alerts', icon: Boxes, perm: 'inventory.manage' },
   { to: '/admin/orders', label: 'Orders', icon: ClipboardList, perm: 'orders.manage' },
   { to: '/admin/coupons', label: 'Coupons & Marketing', icon: TicketPercent, perm: 'marketing.manage' },
+  { to: '/admin/content', label: 'Banners & Campaigns', icon: FolderTree, perm: 'marketing.manage' },
   { to: '/admin/payments', label: 'Payments & Refunds', icon: CreditCard, perm: 'payments.manage' },
   { to: '/admin/returns', label: 'Returns & Support', icon: RotateCcw, perm: 'support.manage' },
+  { to: '/admin/support', label: 'Support Tickets Desk', icon: Users, perm: 'support.manage' },
   { to: '/admin/customers', label: 'Customers', icon: Users, perm: 'customers.manage' },
   { to: '/admin/delivery', label: 'Delivery & Couriers', icon: Truck, perm: 'delivery.manage' },
+  { to: '/admin/delivery/dispatch', label: 'Dispatch Board', icon: Truck, perm: 'delivery.manage' },
+  { to: '/admin/delivery/coverage', label: 'PIN Zones & Rates', icon: Truck, perm: 'delivery.manage' },
+  { to: '/admin/delivery/settlements', label: 'Partner Settlements', icon: CreditCard, perm: 'delivery.manage' },
   { to: '/admin/reports', label: 'Reports & CSV', icon: FileSpreadsheet, perm: 'reports.view' },
-  { to: '/admin/settings', label: 'Staff & Settings', icon: Settings, perm: 'settings.manage' },
+  { to: '/admin/access', label: 'Add Roles & Access', icon: Users, superAdminOnly: true },
+  { to: '/admin/settings', label: 'Settings & Audit', icon: Settings, perm: 'settings.manage' },
 ];
 
 export default function AdminLayout() {

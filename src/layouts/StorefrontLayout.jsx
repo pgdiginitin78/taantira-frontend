@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import api from "../services/api";
 import { useAuthStore } from "../store/useAuthStore";
+import { useAuthModalStore } from "../store/useAuthModalStore";
 import { useCartStore } from "../store/useCartStore";
 import { useWishlistStore } from "../store/useWishlistStore";
 import { useToastStore } from "../store/useToastStore";
@@ -62,7 +63,7 @@ const STORE_NAV_LINKS = [
   },
   {
     to: "/collections/nauvari-sarees",
-    label: "NAUVARI (9 VAARI)",
+    label: "NAUVARI (9 Yards)",
     mainSlug: "nauvari-sarees",
   },
   { to: "/collections/jewellery", label: "SAREE JEWELLERY", mainSlug: null },
@@ -76,6 +77,7 @@ const STORE_NAV_LINKS = [
 export default function StorefrontLayout() {
   const navigate = useNavigate();
   const { user, isAuthenticated, logout } = useAuthStore();
+  const openAuthModal = useAuthModalStore((s) => s.openAuthModal);
   const { items, fetchCart } = useCartStore();
   const wishlistItems = useWishlistStore((s) => s.items);
   const fetchWishlist = useWishlistStore((s) => s.fetchWishlist);
@@ -156,9 +158,7 @@ export default function StorefrontLayout() {
     setNewsletterMsg("");
     try {
       const res = await api.post("/users/newsletter", values);
-      setNewsletterMsg(
-        res.data?.message || "Welcome to Taantira Saree Atelier.",
-      );
+      setNewsletterMsg(res.data?.message || "Welcome to Taantira Saree .");
       reset();
     } catch (err) {
       setNewsletterMsg(
@@ -255,7 +255,6 @@ export default function StorefrontLayout() {
           ))}
         </div>
       )}
-      {/* Promotional Top Bar (Exact Reference Style) */}
       <div className="bg-[#3D1023] px-4 py-2 text-center text-[11px] font-medium tracking-wide text-[#FFF9F2] sm:text-xs">
         <span className="inline-flex flex-wrap items-center justify-center gap-2">
           <Sparkles className="h-3.5 w-3.5 text-[#C39A52]" />
@@ -264,9 +263,8 @@ export default function StorefrontLayout() {
         </span>
       </div>
 
-      {/* Main Sticky Header */}
       <header className="sticky top-0 z-40 border-b border-[#D9A0A9]/35 bg-[#FFF9F2]/95 backdrop-blur">
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-3 py-3 sm:gap-4 sm:px-6 sm:py-3.5">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-3 py-2 sm:gap-4 sm:px-6 sm:py-2.5">
           <div className="flex items-center gap-2.5">
             <button
               type="button"
@@ -280,17 +278,19 @@ export default function StorefrontLayout() {
                 <Menu className="h-5 w-5" />
               )}
             </button>
-            <Link to="/" className="flex flex-col">
-              <span className="font-serif text-xl font-bold tracking-[0.24em] text-[#641B32] sm:text-2xl">
-                TAANTIRA
-              </span>
-              <span className="text-[9px] font-medium uppercase tracking-[0.22em] text-[#A83F5E]/85 sm:text-[10px]">
-                Handloom Sarees &amp; Jewellery
-              </span>
+            <Link
+              to="/"
+              aria-label="Taantira Home"
+              className="flex shrink-0 items-center"
+            >
+              <img
+                src="/assets/taantira-logo-horizontal.png"
+                alt="TAANTIRA - A Thread That Connects Indian Heritage"
+                className="h-12 w-auto object-contain sm:h-14"
+              />
             </Link>
           </div>
 
-          {/* Center Pill Search Input */}
           <div className="relative hidden max-w-md flex-1 md:block">
             <form onSubmit={onSearchSubmit} className="relative">
               <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#641B32]/55" />
@@ -371,7 +371,6 @@ export default function StorefrontLayout() {
               )}
           </div>
 
-          {/* Right Action Icons & Auth Pills */}
           <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             {isAdmin && (
               <Link
@@ -444,24 +443,25 @@ export default function StorefrontLayout() {
               </div>
             ) : (
               <div className="flex items-center gap-2 shrink-0">
-                <Link
-                  to="/login"
-                  className="whitespace-nowrap rounded-full bg-[#641B32] px-3.5 py-1.5 text-xs font-semibold text-[#FFF9F2] transition hover:bg-[#3D1023] sm:px-4"
+                <button
+                  type="button"
+                  onClick={() => openAuthModal("login")}
+                  className="cursor-pointer whitespace-nowrap rounded-full bg-[#641B32] px-3.5 py-1.5 text-xs font-semibold text-[#FFF9F2] transition hover:bg-[#3D1023] sm:px-4"
                 >
                   Sign In
-                </Link>
-                <Link
-                  to="/register"
-                  className="hidden whitespace-nowrap rounded-full border border-[#D9A0A9] bg-white px-4 py-1.5 text-xs font-semibold text-[#641B32] transition hover:bg-[#F5E7E8] sm:inline-flex"
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openAuthModal("register")}
+                  className="hidden cursor-pointer whitespace-nowrap rounded-full border border-[#D9A0A9] bg-white px-4 py-1.5 text-xs font-semibold text-[#641B32] transition hover:bg-[#F5E7E8] sm:inline-flex"
                 >
                   Register
-                </Link>
+                </button>
               </div>
             )}
           </div>
         </div>
 
-        {/* Exact Reference Category Navigation Bar with Dropdowns */}
         <nav className="hidden border-t border-[#D9A0A9]/25 bg-white lg:block">
           <div className="mx-auto flex max-w-[1440px] items-center justify-center gap-5 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-[#3D1023] xl:gap-6">
             {STORE_NAV_LINKS.map((item) => {
@@ -504,7 +504,6 @@ export default function StorefrontLayout() {
           </div>
         </nav>
 
-        {/* Mobile Drawer */}
         {mobileMenuOpen && (
           <div className="border-t border-[#F5E7E8] bg-white px-4 py-4 lg:hidden">
             <form onSubmit={onSearchSubmit} className="mb-3">
@@ -534,38 +533,54 @@ export default function StorefrontLayout() {
               >
                 REGIONAL HANDLOOM
               </Link>
-              <Link
-                to="/login"
-                onClick={() => setMobileMenuOpen(false)}
-                className="rounded-lg bg-[#F5E7E8] px-3 py-2 text-[#641B32]"
-              >
-                Sign In
-              </Link>
-              <Link
-                to="/register"
-                onClick={() => setMobileMenuOpen(false)}
-                className="rounded-lg bg-[#F5E7E8] px-3 py-2 text-[#641B32]"
-              >
-                Register
-              </Link>
+              {!isAuthenticated && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      openAuthModal("login");
+                    }}
+                    className="cursor-pointer rounded-lg bg-[#F5E7E8] px-3 py-2 text-left text-[#641B32]"
+                  >
+                    Sign In
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      openAuthModal("register");
+                    }}
+                    className="cursor-pointer rounded-lg bg-[#F5E7E8] px-3 py-2 text-left text-[#641B32]"
+                  >
+                    Register
+                  </button>
+                </>
+              )}
             </div>
           </div>
         )}
       </header>
 
-      {/* Main Content */}
       <main className="flex-1">
         <Outlet />
       </main>
 
-      {/* Footer with Newsletter */}
       <footer className="border-t border-[#C39A52]/30 bg-[#3D1023] text-[#FFF9F2]">
         <div className="mx-auto grid max-w-[1440px] grid-cols-1 gap-10 px-6 py-14 md:grid-cols-4">
           <div className="md:col-span-1">
-            <h3 className="font-serif text-xl font-bold tracking-[0.2em] text-[#FFF9F2]">
-              TAANTIRA
-            </h3>
-            <p className="mt-3 text-xs leading-relaxed text-[#F5E7E8]/80">
+            <Link
+              to="/"
+              aria-label="Taantira Home"
+              className="inline-flex items-center justify-center rounded-2xl border border-[#C39A52]/70 bg-[#FCF7F1] px-5 py-3 shadow-md transition hover:border-[#E5C27D]"
+            >
+              <img
+                src="/assets/taantira-logo-footer.png"
+                alt="TAANTIRA - A Thread That Connects Indian Heritage"
+                className="h-28 w-auto object-contain sm:h-32"
+              />
+            </Link>
+            <p className="mt-4 text-xs leading-relaxed text-[#F5E7E8]/80">
               Dedicated to Indian handloom sarees (90% curated weaves) paired
               with heirloom saree jewellery (10% curated capsule).
             </p>
@@ -621,7 +636,7 @@ export default function StorefrontLayout() {
                   to="/collections/nauvari-sarees"
                   className="hover:text-white"
                 >
-                  Nauvari / 9 Vaari Sarees
+                  Nauvari / 9 Yards Sarees
                 </Link>
               </li>
               <li>
@@ -637,12 +652,12 @@ export default function StorefrontLayout() {
 
           <div>
             <h4 className="mb-3 text-xs font-semibold uppercase tracking-widest text-[#C39A52]">
-              Client &amp; Partner Portals
+              Client Care &amp; Policies
             </h4>
             <ul className="flex flex-col gap-2 text-xs text-[#F5E7E8]/85">
               <li>
                 <Link to="/account" className="hover:text-white">
-                  Customer Dashboard
+                  My Account
                 </Link>
               </li>
               <li>
@@ -656,13 +671,18 @@ export default function StorefrontLayout() {
                 </Link>
               </li>
               <li>
-                <Link to="/delivery" className="hover:text-white">
-                  Delivery Partner Portal
+                <Link to="/collections" className="hover:text-white">
+                  All Curated Collections
                 </Link>
               </li>
               <li>
-                <Link to="/admin" className="hover:text-white">
-                  Admin &amp; Staff Portal
+                <Link to="/help" className="hover:text-white">
+                  Help Center &amp; FAQs
+                </Link>
+              </li>
+              <li>
+                <Link to="/policies/returns" className="hover:text-white">
+                  Return &amp; Shipping Policies
                 </Link>
               </li>
             </ul>
@@ -670,7 +690,7 @@ export default function StorefrontLayout() {
 
           <div>
             <h4 className="mb-3 text-xs font-semibold uppercase tracking-widest text-[#C39A52]">
-              Atelier Journal
+              Journal
             </h4>
             <p className="mb-3 text-xs text-[#F5E7E8]/80">
               Receive private weave previews and seasonal heirloom releases.
@@ -705,7 +725,7 @@ export default function StorefrontLayout() {
         </div>
         <div className="border-t border-[#641B32] px-6 py-4 text-center text-[11px] text-[#F5E7E8]/70">
           &copy; {new Date().getFullYear()} Taantira Handloom Sarees &amp;
-          Jewellery Atelier. Crafted in India.
+          Jewellery . Crafted in India.
         </div>
       </footer>
     </div>

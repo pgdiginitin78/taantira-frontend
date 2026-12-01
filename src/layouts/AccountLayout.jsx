@@ -19,6 +19,7 @@ const NAV_ITEMS = [
   { to: "/account/returns", label: "Returns & Exchanges", icon: RotateCcw },
   { to: "/account/payments", label: "Payments & UPI", icon: CreditCard },
   { to: "/account/reviews", label: "Reviews & Support", icon: Star },
+  { to: "/account/support", label: "Support Tickets", icon: Bell },
   { to: "/account/notifications", label: "Notifications", icon: Bell },
   { to: "/account/profile", label: "Profile Settings", icon: UserCheck },
 ];

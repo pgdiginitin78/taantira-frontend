@@ -47,7 +47,7 @@ const getContextCopy = (fromPath = "") => {
     };
   }
   return {
-    badge: "Client Atelier",
+    badge: "Client ",
     title: "Welcome Back to Taantira",
     subtitle:
       "Sign in to explore curated Banarasi, Kanjivaram, and Paithani weaves, track deliveries, and manage custom blouse tailoring.",
@@ -126,7 +126,6 @@ export default function LoginPage() {
           </div>
         </div>
 
-        {/* Clean Form Column */}
         <div className="flex flex-col justify-center p-8 sm:p-10 md:col-span-7">
           <div className="flex flex-col gap-1">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#A83F5E]">
@@ -211,6 +210,15 @@ export default function LoginPage() {
                 />
               )}
             />
+
+            <div className="flex justify-end">
+              <Link
+                to="/forgot-password"
+                className="text-xs font-semibold text-[#A83F5E] hover:underline"
+              >
+                Forgot password?
+              </Link>
+            </div>
 
             <Button
               type="submit"

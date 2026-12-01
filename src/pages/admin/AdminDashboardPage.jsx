@@ -142,7 +142,6 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header & Date Filter + CSV */}
       <div className="flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-[#D9A0A9]/40 bg-white p-5 shadow-sm">
         <div>
           <p className="text-xs font-semibold uppercase tracking-widest text-[#A83F5E]">
@@ -189,7 +188,6 @@ export default function AdminDashboardPage() {
         </div>
       </div>
 
-      {/* KPI Grid */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {kpiCards.map((k) => (
           <div
@@ -206,7 +204,6 @@ export default function AdminDashboardPage() {
         ))}
       </div>
 
-      {/* 12 Recharts Analytics Charts */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <ChartCard title="1. Sales & Revenue Trend">
           <ResponsiveContainer width="100%" height="100%">
@@ -415,7 +412,6 @@ export default function AdminDashboardPage() {
         </ChartCard>
       </div>
 
-      {/* Low Stock Products List */}
       <div className="rounded-2xl border border-[#D9A0A9]/40 bg-white p-5 shadow-sm">
         <h3 className="flex items-center gap-2 text-sm font-bold text-[#641B32]">
           <AlertTriangle className="h-4 w-4 text-amber-600" /> Low-Stock

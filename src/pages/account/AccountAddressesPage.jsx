@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { TextField, Button, Checkbox, FormControlLabel, Alert } from '@mui/material';
-import { Trash2, MapPin } from 'lucide-react';
+import { Trash2, MapPin, Pencil } from 'lucide-react';
 import api from '../../services/api';
 import { addressValidationSchema } from '../../validations/schemas';
 
@@ -54,7 +55,15 @@ export default function AccountAddressesPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="font-serif text-2xl font-bold text-[#3D1023]">Saved Delivery Addresses</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-serif text-2xl font-bold text-[#3D1023]">Saved Delivery Addresses</h1>
+        <Link
+          to="/account/addresses/new"
+          className="rounded-full border border-[#641B32] px-4 py-1.5 text-xs font-semibold text-[#641B32] hover:bg-[#F5E7E8]"
+        >
+          + Add Detailed Address
+        </Link>
+      </div>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {addresses.map((addr) => (
@@ -71,9 +80,17 @@ export default function AccountAddressesPage() {
               <p>{addr.city}, {addr.state} - {addr.pincode}</p>
               <p>Phone: {addr.phone}</p>
             </div>
-            <button type="button" onClick={() => deleteAddr(addr.id)} className="mt-4 inline-flex cursor-pointer items-center gap-1 self-end text-xs text-red-700 hover:underline">
-              <Trash2 className="h-3.5 w-3.5" /> Remove
-            </button>
+            <div className="mt-4 flex items-center justify-end gap-4">
+              <Link
+                to={`/account/addresses/${addr.id}/edit`}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#641B32] hover:underline"
+              >
+                <Pencil className="h-3.5 w-3.5" /> Edit
+              </Link>
+              <button type="button" onClick={() => deleteAddr(addr.id)} className="inline-flex cursor-pointer items-center gap-1 text-xs text-red-700 hover:underline">
+                <Trash2 className="h-3.5 w-3.5" /> Remove
+              </button>
+            </div>
           </div>
         ))}
       </div>

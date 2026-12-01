@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import api, { getAuthToken } from '../services/api';
 import { useToastStore } from './useToastStore';
+import { getPreferredVariantImage } from '../utils/galleryAngles';
 
 const GUEST_WISHLIST_KEY = 'taantira_guest_wishlist';
 
@@ -18,7 +19,7 @@ const writeGuestWishlist = (items) => {
   try {
     localStorage.setItem(GUEST_WISHLIST_KEY, JSON.stringify(items));
   } catch {
-    // Ignore storage quota errors
+    return;
   }
 };
 
@@ -52,9 +53,16 @@ export const useWishlistStore = create((set, get) => ({
     return get().items.some((entry) => Number(entry.id || entry.product?.id) === target);
   },
 
-  toggleWishlist: async (product) => {
+  toggleWishlist: async (product, variantId = null) => {
     if (!product?.id) return false;
     const targetId = Number(product.id);
+    const chosenVariant =
+      (variantId ? (product.variants || []).find((v) => Number(v.id) === Number(variantId)) : null) ||
+      product.variants?.[0] ||
+      null;
+    const resolvedVariantId = variantId || chosenVariant?.id || null;
+    const previewImg = getPreferredVariantImage(product, chosenVariant);
+
     const previousItems = get().items;
     const currentlySaved = get().isWishlisted(targetId);
     const token = getAuthToken();
@@ -75,7 +83,7 @@ export const useWishlistStore = create((set, get) => ({
         type: 'wishlist',
         title: finalSaved ? 'Saved to Wishlist' : 'Removed from Wishlist',
         subtitle: product.name,
-        imageUrl: product.images?.[0]?.image_url || null,
+        imageUrl: previewImg,
         badgeText: `Wishlist: ${nextItems.length}`,
         actionLabel: 'View Wishlist',
         actionTo: '/wishlist',
@@ -86,7 +94,7 @@ export const useWishlistStore = create((set, get) => ({
     try {
       const res = await api.post('/users/wishlist/toggle', {
         product_id: targetId,
-        variant_id: product.variants?.[0]?.id || null,
+        variant_id: resolvedVariantId,
       });
       const finalSaved = Boolean(res.data?.data?.wishlisted);
       const refreshedItems = await get().fetchWishlist();
@@ -94,7 +102,7 @@ export const useWishlistStore = create((set, get) => ({
         type: 'wishlist',
         title: finalSaved ? 'Saved to Wishlist' : 'Removed from Wishlist',
         subtitle: product.name,
-        imageUrl: product.images?.[0]?.image_url || null,
+        imageUrl: previewImg,
         badgeText: `Wishlist: ${refreshedItems.length}`,
         actionLabel: 'View Wishlist',
         actionTo: '/account/wishlist',

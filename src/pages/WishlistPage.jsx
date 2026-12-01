@@ -14,8 +14,8 @@ export default function WishlistPage() {
     fetchWishlist();
   }, [fetchWishlist]);
 
-  const handleQuickAddCart = async (product) => {
-    const variant = product?.variants?.[0];
+  const handleQuickAddCart = async (product, chosenVariant = null) => {
+    const variant = chosenVariant || product?.variants?.[0];
     if (!variant) return;
     await addItem({
       product_id: product.id,

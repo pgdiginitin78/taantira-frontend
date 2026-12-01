@@ -6,6 +6,7 @@ import api from '../../services/api';
 import { connectSocket } from '../../services/socket';
 import TaantiraMap from '../../components/TaantiraMap';
 import DataTable from '../../components/DataTable';
+import SuperAdminPartnerForm from '../../components/admin/SuperAdminPartnerForm';
 import { formatDateTime } from '../../utils/formatters';
 import { courierBookValidationSchema } from '../../validations/schemas';
 
@@ -147,7 +148,6 @@ export default function AdminDeliveryPage() {
       {msg && <Alert severity="success">{msg}</Alert>}
       {err && <Alert severity="error">{err}</Alert>}
 
-      {/* Active Fleet Live OpenFreeMap */}
       <div className="rounded-2xl border border-[#D9A0A9]/40 bg-white p-6 shadow-sm">
         <h2 className="mb-3 text-base font-bold text-[#3D1023]">
           Live Fleet Tracking ({fleetMarkers.length} Partners Reporting GPS)
@@ -159,7 +159,6 @@ export default function AdminDeliveryPage() {
         />
       </div>
 
-      {/* Assign Partner & Manual Courier Booking */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="flex flex-col gap-4 rounded-2xl border border-[#D9A0A9]/40 bg-white p-6 shadow-sm">
           <h2 className="text-base font-bold text-[#3D1023]">Assign Order to Own Delivery Partner</h2>
@@ -225,7 +224,6 @@ export default function AdminDeliveryPage() {
         </div>
       </div>
 
-      {/* Zones summary */}
       <div className="rounded-2xl border border-[#D9A0A9]/40 bg-white p-5 shadow-sm">
         <h2 className="mb-3 text-base font-bold text-[#3D1023]">Configured Service Zones &amp; PIN Codes</h2>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-3 text-xs">
@@ -237,6 +235,8 @@ export default function AdminDeliveryPage() {
           ))}
         </div>
       </div>
+
+      <SuperAdminPartnerForm onCreated={loadAll} />
 
       <DataTable data={partners} columns={partnerColumns} searchPlaceholder="Search partners, codes, cities..." />
     </div>

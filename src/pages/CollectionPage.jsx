@@ -9,7 +9,13 @@ import {
   Drawer,
   TextField,
 } from "@mui/material";
-import { SlidersHorizontal, X, Search, RotateCcw, RefreshCw } from "lucide-react";
+import {
+  SlidersHorizontal,
+  X,
+  Search,
+  RotateCcw,
+  RefreshCw,
+} from "lucide-react";
 import api from "../services/api";
 import ProductCard from "../components/ProductCard";
 import QuickViewModal from "../components/QuickViewModal";
@@ -62,8 +68,8 @@ export default function CollectionPage() {
     [wishlistItems],
   );
 
-  const handleQuickAddToCart = async (product) => {
-    const variant = product?.variants?.[0];
+  const handleQuickAddToCart = async (product, chosenVariant = null) => {
+    const variant = chosenVariant || product?.variants?.[0];
     if (!variant) return;
     return addItem({
       product_id: product.id,
@@ -187,7 +193,6 @@ export default function CollectionPage() {
     };
   }, [fetchCollection]);
 
-  // Subcategories filtered intelligently based on selected categories (or active collection route if it is a main category)
   const routeMainCat = (facets.categories || []).some(
     (c) => c.slug === slug && slug !== "jewellery",
   )
@@ -272,7 +277,6 @@ export default function CollectionPage() {
         )}
       </div>
 
-      {/* Search within collection */}
       <form onSubmit={handleSearchSubmit} className="flex gap-1.5">
         <TextField
           size="small"
@@ -290,7 +294,6 @@ export default function CollectionPage() {
         </button>
       </form>
 
-      {/* Main Category Checkboxes */}
       <div>
         <div className="mb-2 flex items-center justify-between">
           <p className="text-xs font-bold uppercase tracking-wider text-[#641B32]">
@@ -331,7 +334,6 @@ export default function CollectionPage() {
         </div>
       </div>
 
-      {/* Subcategory Checkboxes */}
       {visibleSubcategories.length > 0 && (
         <div className="border-t border-[#F5E7E8] pt-4">
           <div className="mb-2 flex items-center justify-between">
@@ -374,7 +376,6 @@ export default function CollectionPage() {
         </div>
       )}
 
-      {/* Fabric Checkboxes */}
       {(facets.fabrics || []).length > 0 && (
         <div className="border-t border-[#F5E7E8] pt-4">
           <div className="mb-2 flex items-center justify-between">
@@ -423,7 +424,7 @@ export default function CollectionPage() {
         <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-center gap-6 px-4 py-10 sm:px-6 md:grid-cols-12">
           <div className="flex flex-col gap-2 md:col-span-8">
             <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#C39A52]">
-              Taantira Curated Atelier
+              Taantira Curated
             </p>
             <h1 className="font-serif text-3xl font-bold capitalize sm:text-4xl">
               {title}
@@ -442,12 +443,10 @@ export default function CollectionPage() {
       </section>
 
       <div className="mx-auto grid w-full max-w-[1440px] grid-cols-1 gap-8 px-4 sm:px-6 lg:grid-cols-12">
-        {/* Desktop Sidebar */}
         <aside className="hidden rounded-2xl border border-[#D9A0A9]/40 bg-white p-5 shadow-sm lg:col-span-3 lg:block lg:self-start">
           {renderFilterSidebar()}
         </aside>
 
-        {/* Mobile Filter Drawer */}
         <Drawer
           anchor="left"
           open={mobileFiltersOpen}
@@ -468,9 +467,7 @@ export default function CollectionPage() {
           </div>
         </Drawer>
 
-        {/* Product Grid Area */}
         <div className="flex flex-col gap-6 lg:col-span-9">
-          {/* Toolbar + Active Filter Badges */}
           <div className="flex flex-col gap-3 rounded-2xl border border-[#D9A0A9]/40 bg-white px-4 py-3.5 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
